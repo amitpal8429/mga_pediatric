@@ -31,12 +31,12 @@ const handleMouseLeave = (e) => {
 };
 
 export default function Faculty() {
-  useSeo({ 
-    title: 'Pediatric faculty', 
-    description: 'Meet the pediatric specialists who teach and mentor the Medical Global Academy Pediatrics programs.', 
-    path: '/faculty' 
+  useSeo({
+    title: 'Pediatric faculty',
+    description: 'Meet the pediatric specialists who teach and mentor the Medical Global Academy Pediatrics programs.',
+    path: '/faculty',
   });
-  
+
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
   const dept = (params.get('dept') || '').toLowerCase();
@@ -45,12 +45,24 @@ export default function Faculty() {
   const { labels, results } = useMemo(() => {
     const list = data || [];
     const labels = {};
-    list.forEach((f) => deptList(f).forEach((d) => { labels[d.toLowerCase()] ||= deptLabel(d); }));
+    list.forEach((f) =>
+      deptList(f).forEach((d) => {
+        labels[d.toLowerCase()] ||= deptLabel(d);
+      })
+    );
+
     const needle = q.trim().toLowerCase();
     const results = list.filter((f) => {
       const ds = deptList(f).map((x) => x.toLowerCase());
-      return (!dept || ds.includes(dept)) && (!needle || `${f.name} ${f.qualification} ${f.department}`.toLowerCase().includes(needle));
+      return (
+        (!dept || ds.includes(dept)) &&
+        (!needle ||
+          `${f.name} ${f.qualification} ${f.department}`
+            .toLowerCase()
+            .includes(needle))
+      );
     });
+
     return { labels, results };
   }, [data, q, dept]);
 
@@ -66,7 +78,9 @@ export default function Faculty() {
       <section className="hm-hero hm-hero-small">
         <div className="container">
           <p className="hm-kicker">Our Team</p>
-          <h1>Learn from pediatric <em>specialists</em></h1>
+          <h1>
+            Learn from pediatric <em>specialists</em>
+          </h1>
           <p className="hm-lead">
             The doctors who teach, mentor and guide our Pediatrics programs. Learn from the best in the field.
           </p>
@@ -78,35 +92,50 @@ export default function Faculty() {
         <div className="hm-faculty-filters">
           <div className="hm-search-input">
             <Icon name="search" size={18} />
-            <input 
-              type="search" 
-              value={q} 
-              onChange={(e) => setQ(e.target.value)} 
-              placeholder="Search by name, qualification or sub-speciality…" 
-              aria-label="Search faculty" 
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search by name, qualification or sub-speciality…"
+              aria-label="Search faculty"
             />
           </div>
-          
-          <select 
-            className="hm-select" 
-            value={labels[dept] ? dept : ''} 
-            onChange={(e) => setDept(e.target.value)} 
+
+          <select
+            className="hm-select"
+            value={labels[dept] ? dept : ''}
+            onChange={(e) => setDept(e.target.value)}
             aria-label="Department"
           >
             <option value="">All pediatric departments</option>
-            {Object.keys(labels).sort().map((k) => <option key={k} value={k}>{labels[k]}</option>)}
+            {Object.keys(labels)
+              .sort()
+              .map((k) => (
+                <option key={k} value={k}>
+                  {labels[k]}
+                </option>
+              ))}
           </select>
         </div>
 
         {/* RESULTS HEADER */}
         <div className="hm-results-header" style={{ marginTop: '40px' }}>
           <div className="hm-results-count">
-            {loading ? 'Loading...' : <><strong>{results.length}</strong> faculty members</>}
+            {loading ? (
+              'Loading...'
+            ) : (
+              <>
+                <strong>{results.length}</strong> faculty members
+              </>
+            )}
           </div>
           {(q || dept) && (
-            <button 
-              className="hm-btn-clear" 
-              onClick={() => { setParams({}, { replace: true }); setQ(''); }}
+            <button
+              className="hm-btn-clear"
+              onClick={() => {
+                setParams({}, { replace: true });
+                setQ('');
+              }}
             >
               Clear filters
             </button>
@@ -120,16 +149,18 @@ export default function Faculty() {
           {!loading && !error && results.length === 0 && (
             <EmptyState>No pediatric faculty match your search. Try clearing the filters.</EmptyState>
           )}
-          {!loading && !error && results.map((f) => (
-            <div 
-              key={f.id} 
-              className="hm-tilt hm-fac-card"
-              onMouseMove={handleMouseMove} 
-              onMouseLeave={handleMouseLeave}
-            >
-              <FacultyCard faculty={f} />
-            </div>
-          ))}
+          {!loading &&
+            !error &&
+            results.map((f) => (
+              <div
+                key={f.id}
+                className="hm-tilt hm-fac-card"
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+              >
+                <FacultyCard faculty={f} />
+              </div>
+            ))}
         </div>
       </div>
     </div>
